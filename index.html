@@ -2,13 +2,14 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>To Gather, vinili e birre a Bari</title>
 <meta name="description" content="Negozio di vinili e birre artigianali in via Pasubio 192 a Bari. Entra nel locale in 3D, sfoglia la vasca dei dischi e scegli cosa bere.">
 <!-- Togli la riga qui sotto quando il catalogo è quello vero: finché c'è, Google non mostra il sito -->
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/font.css">
+<link rel="stylesheet" href="css/font.css?v=1">
 <style>
 :root{color-scheme:light;--s:#78837c;--i:#382f31;--r:#cd1b0b;--p:#f4f1ea}
 *{box-sizing:border-box;min-width:0}
@@ -88,14 +89,14 @@ header .lk{color:inherit}#bcard{display:flex;flex-direction:column;gap:14px}#chi
 <div class="cer"><input type="search" id="cerca" placeholder="Artista, titolo, anno" aria-label="Cerca" autocomplete="off"><select id="gen" aria-label="Genere"><option value="">Tutti i generi</option></select></div>
 <div id="flt" role="group" aria-label="Filtra"><button type="button" value="tutto">Tutto</button><button type="button" value="d">Dischi</button><button type="button" value="b">Birre</button><button type="button" value="parte">La tua lista</button></div><p id="ntro" role="status"></p><ul id="list"></ul><button type="button" id="altri" class="x" hidden>Mostra altri</button><p class="nota">Elenco di prova: titoli scelti come esempio, non la disponibilità reale.</p><div id="invio" hidden><a class="wa b" target="_blank" rel="noopener" hidden></a><button type="button" id="svuota" class="lk">Svuota la lista</button></div></dialog>
 <dialog id="loc" aria-label="Locandina"><img id="li" alt=""><button type="button" id="lchiudi" class="b">Chiudi</button></dialog>
-<script src="lib/three.min.js"></script>
-<script src="config.js"></script>
-<script src="js/archivio.js"></script>
-<script src="js/legno.js"></script>
-<script src="js/base.js"></script>
-<script src="js/birre.js"></script>
-<script src="js/dischi.js"></script>
-<script src="js/eventi.js"></script>
-<script src="js/app.js"></script>
+<script src="lib/three.min.js?v=1"></script>
+<script src="config.js?v=1"></script>
+<script src="js/archivio.js?v=1"></script>
+<script src="js/legno.js?v=1"></script>
+<script src="js/base.js?v=1"></script>
+<script src="js/birre.js?v=1"></script>
+<script src="js/dischi.js?v=1"></script>
+<script src="js/eventi.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
 </body>
 </html>
