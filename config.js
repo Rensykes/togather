@@ -3,6 +3,6 @@
 // La chiave "publishable" è fatta per stare in un sito pubblico.
 // NON mettere mai qui la chiave "secret" (o "service_role"): darebbe a chiunque pieno accesso ai dati.
 window.CONFIG={
-  url:'',
-  chiave:''
+  url:'https://aebxeqkxywpuclybhzhb.supabase.co',
+  chiave:'sb_publishable_S_rTnap9xcmAoOjCu4KtTQ_Lxb83guD'
 };
