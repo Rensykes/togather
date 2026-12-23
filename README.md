@@ -61,7 +61,7 @@ Non scrivere mai la chiave vera nel repository, che è pubblico.
 
 - Il piano gratuito di Supabase mette in pausa i progetti con poca attività per una settimana. Se succede, il sito resta visibile ma senza birre: si riattiva dal pannello di Supabase.
 - GitHub Pages non è ammesso per siti rivolti soprattutto alle vendite online. Per un e-commerce serve un altro hosting: basta copiare questi file.
-- "Metti da parte" salva la scelta solo nel browser di chi visita, non avvisa il negozio.
+- La lista dei visitatori resta nel loro browser. Il negozio la riceve solo se premono "Chiedi al banco su WhatsApp" e inviano il messaggio, già scritto. Il numero sta in `config.js`, alla voce `whatsapp`: se è vuoto la lista sparisce dal sito.
 
 ## I file
 

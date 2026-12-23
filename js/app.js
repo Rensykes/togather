@@ -10,30 +10,34 @@ const SAGE='#78837c',INK='#382f31',RED='#cd1b0b',PAPER='#f4f1ea';
 let BIRRE=[],tutteB=[];
 const put=(id,s)=>{$(id).textContent=s};
 let cerca='',genere='',quanti=50,birra=null,tray=new Set(),flt='tutto',pour=1;
-try{tray=new Set(JSON.parse(localStorage.getItem('tg-tray')||'[]').filter(i=>typeof i==='string'))}catch(e){}
+const WA=String((window.CONFIG||{}).whatsapp||'').replace(/\D/g,'');
+if(WA)try{tray=new Set(JSON.parse(localStorage.getItem('tg-tray')||'[]').filter(i=>typeof i==='string'))}catch(e){}
 const TUTTI=TG.dischi.S.tutte.filter(d=>d.disponibile||tray.has(d.id)).map(d=>({...d,k:'d',who:d.artista,t:d.titolo,y:d.anno||'',g:d.genere,p:!d.disponibile?'Venduto':d.prezzo===null?'':TG.euro(d.prezzo),bg:d.fondo})),DISCHI=TUTTI.filter(d=>d.vasca&&d.disponibile).slice(0,TG.VASCA),N=DISCHI.length;
 let sel=Math.min(4,Math.max(0,N-1));
 // le prossime date; se non ce ne sono, l'ultima passata
 const visibili=TG.eventi.S.tutte.filter(e=>e.pubblicato&&e.data),prossimi=visibili.filter(e=>!TG.passato(e)).slice(0,12),EVENTI=prossimi.length?prossimi:visibili.slice(-1),NE=EVENTI.length;let selE=0;
-const toggle=id=>{tray.has(id)?tray.delete(id):tray.add(id);try{localStorage.setItem('tg-tray',JSON.stringify([...tray]))}catch(e){}ui()};
+const ricorda=()=>{try{localStorage.setItem('tg-tray',JSON.stringify([...tray]))}catch(e){}ui()},toggle=id=>{tray.has(id)?tray.delete(id):tray.add(id);ricorda()};
+// la richiesta per WhatsApp: solo quello che è ancora in vendita, nell'ordine in cui è stato scelto
+const richiesta=()=>[...tray].map(id=>{const d=TUTTI.find(q=>q.id===id&&q.disponibile),b=d?null:BIRRE.find(q=>q.id===id);return d?`${d.who}, ${d.t}${d.y?` (${d.y})`:''}${d.p?`, ${d.p}`:''}`:b?`Birra ${b.nome}, ${b.birrificio}, ${TG.euro(b.prezzo)}`:''}).filter(Boolean);
+const messaggio=r=>`Ciao! Sul sito ho visto:\n${r.slice(0,40).map(x=>'- '+x).join('\n')}${r.length>40?`\ne altri ${r.length-40}`:''}\n${r.length===1?'È ancora disponibile?':'Sono ancora disponibili?'}`;
 const cur=()=>BIRRE.find(b=>b.id===birra)||null,birraDi=d=>BIRRE.find(b=>b.dischi.includes(d.id))||BIRRE[Math.max(0,DISCHI.indexOf(d))%BIRRE.length]||null,liscio=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘`']/g,'').toLowerCase();
 function ui(){
-  const d=DISCHI[sel],b=cur(),con=d&&birraDi(d),on=(el,id)=>{el.textContent=tray.has(id)?'Messo da parte':'Metti da parte';el.setAttribute('aria-pressed',tray.has(id))};
+  const d=DISCHI[sel],b=cur(),con=d&&birraDi(d),on=(el,id)=>{el.hidden=!WA;el.textContent=tray.has(id)?'Nella lista':'Aggiungi alla lista';el.setAttribute('aria-pressed',tray.has(id))};
   $('dcard').hidden=!d;$('dnote').hidden=!!d;if(!d)put('dnote',TG.dischi.S.stato==='errore'?'Non riesco a leggere i dischi in questo momento. Riprova tra poco, o chiedi al banco.':'La vasca è vuota: si sta riempiendo. Chiedi al banco.');if(d){put('dw',d.who);put('dt',d.t);put('dy',[d.y,d.g].filter(Boolean).join(' · '));put('dp',d.p||'Al banco');$('pair').hidden=!con;put('dc',con?con.nome:'');put('dn',`${sel+1} di ${N}`);on($('dbook'),d.id)}
   $('bcard').hidden=!b;put('bnote',TG.birre.S.stato==='carico'?'Carico le birre…':TG.birre.S.stato==='esempi'?'Queste sono birre di esempio.':TG.birre.S.stato==='errore'?'Non riesco a leggere le birre in questo momento. Riprova tra poco, o chiedi al banco.':b?'':'Le birre sono finite. Torna presto.');$('bnote').hidden=!$('bnote').textContent;
   if(b){put('bw',b.birrificio);put('bt',b.nome);put('bx',b.frase);put('bp',TG.euro(b.prezzo));on($('bbook'),b.id);const m=[...new Set([con===b?d:null,...DISCHI.filter(q=>b.dischi.includes(q.id))])].filter(Boolean).slice(0,3);put('bc',m.map(q=>q.t).join(', '));$('bcp').hidden=!m.length}
   const ev=EVENTI[selE];$('ecard').hidden=!ev;put('enote',ev?'':TG.eventi.S.stato==='errore'?'Non riesco a leggere gli eventi in questo momento. Riprova tra poco.':'Nessuna data in programma, per ora.');$('enote').hidden=!!ev;
   if(ev){put('ew',prossimi.length?(selE?'Poi':'Prossimo appuntamento'):'Ultimo passato di qui');put('et',ev.titolo);put('eq',TG.quando(ev));put('ed',ev.descrizione);$('ed').hidden=!ev.descrizione;$('enav').hidden=NE<2;put('en',`${selE+1} di ${NE}`)}
   document.querySelectorAll('#chips button').forEach(q=>q.setAttribute('aria-pressed',q.dataset.id===birra));
-  const noti=[...TUTTI,...tutteB.filter(q=>q.disponibile||tray.has(q.id))],nt=noti.filter(a=>tray.has(a.id)).length;
-  put('tray',nt?`Elenco · ${nt} da parte`:'Elenco');if($('dlg').open)lista(on);
+  const r=richiesta();document.querySelectorAll('a.wa').forEach(a=>{a.hidden=!r.length;a.textContent=`Chiedi al banco su WhatsApp (${r.length})`;if(r.length)a.href=`https://wa.me/${WA}?text=${encodeURIComponent(messaggio(r))}`});
+  $('invio').hidden=!tray.size;put('tray',r.length?`Elenco · ${r.length} in lista`:'Elenco');if($('dlg').open)lista(on);
   document.querySelectorAll('#flt button').forEach(q=>q.setAttribute('aria-pressed',q.value===flt));
 }
 function lista(on){
   const birre=tutteB.filter(q=>q.disponibile||tray.has(q.id)).map(q=>({id:q.id,k:'b',t:q.nome,who:q.birrificio,g:'Birra',p:q.disponibile?TG.euro(q.prezzo):'Esaurita',bg:q.fondo})),parole=liscio(cerca).split(/\s+/).filter(Boolean);
   $('gen').hidden=flt==='b';
   const ris=[...(flt==='b'?[]:TUTTI),...(flt==='d'||genere?[]:birre)].filter(a=>(flt!=='parte'||tray.has(a.id))&&(!genere||flt==='b'||a.g===genere)).filter(a=>{const s=liscio(`${a.who} ${a.t} ${a.g} ${a.y||''}`);return parole.every(p=>s.includes(p))});
-  put('ntro',ris.length?`${ris.length} ${ris.length===1?'risultato':'risultati'}`:flt==='parte'&&!tray.size?'Non hai ancora messo da parte niente.':'Nessun risultato. Prova con un altro nome, o chiedi al banco.');
+  put('ntro',ris.length?`${ris.length} ${ris.length===1?'risultato':'risultati'}`:flt==='parte'&&!tray.size?'La lista è vuota. Aggiungi dischi e birre, poi chiedili al banco con un messaggio.':'Nessun risultato. Prova con un altro nome, o chiedi al banco.');
   const fk=document.activeElement&&document.activeElement.dataset.k;
   $('list').replaceChildren(...ris.slice(0,quanti).map(a=>{const li=document.createElement('li'),s=document.createElement('span'),n=document.createElement('b'),w=document.createElement('span'),p=document.createElement('b'),q=document.createElement('button');
     s.className='sw';s.style.background=a.bg;if(a.k==='d'&&a.foto){const im=new Image();im.loading='lazy';im.alt='';im.src=TG.A.urlFoto('copertine',a.foto);s.append(im)}n.textContent=a.t;w.append(n,document.createElement('br'),[a.who,a.y,a.k==='d'?a.g:''].filter(Boolean).join(' · '));w.className='nm';p.textContent=a.p||'Prezzo al banco';p.className=a.p?'pr':'pr no';q.type='button';q.dataset.k=a.id;on(q,a.id);q.setAttribute('aria-label',q.textContent+': '+a.t);q.onclick=()=>toggle(a.id);li.append(s,w);
@@ -58,6 +62,7 @@ $('pair').onclick=()=>{const b=birraDi(DISCHI[sel]);if(b){pickB(b.id);go(2)}};
 $('tray').onclick=()=>{$('dlg').showModal();ui()};
 $('cerca').oninput=e=>{cerca=e.target.value;quanti=50;ui()};$('gen').onchange=e=>{genere=e.target.value;quanti=50;ui()};$('altri').onclick=()=>{quanti+=50;ui()};$('gen').append(...[...new Set(TUTTI.map(d=>d.g).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it')).map(g=>new Option(g,g)));cerca=$('cerca').value;genere=$('gen').value;
 $('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+document.querySelector('#flt [value=parte]').hidden=!WA;$('svuota').onclick=()=>{tray.clear();ricorda();$('close').focus()};
 document.querySelectorAll('#flt button').forEach(q=>q.onclick=()=>{flt=q.value;quanti=50;ui()});TG.birre.su(suBirre);
 
 function progress(){const vh=innerHeight;let p=0;for(let i=1;i<secs.length;i++)p+=ease(clamp((scrollY-(secs[i].offsetTop-vh*1.25))/(vh*1.3)));return p}
