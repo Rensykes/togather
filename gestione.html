@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>To Gather</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/font.css">
+<link rel="stylesheet" href="css/gestione.css">
+</head>
+<body>
+<main id="chiuso" hidden><h1>Pagina non trovata</h1><p id="chiusot">Questo indirizzo non porta da nessuna parte.</p><p><a href="./">Vai al sito di To Gather</a></p></main>
+<form id="accesso" hidden novalidate><h1>Area gestione</h1><p id="atesto">Entra con la tua email e la password.</p>
+<div id="acampi"><label><span>Email</span><input type="text" inputmode="email" id="email" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+<label><span>Password</span><input type="password" id="pass" autocomplete="current-password"></label><button type="submit" class="pieno" id="entra">Entra</button></div>
+<p id="amsg" role="status"></p><button type="button" class="pieno" id="esci2" hidden>Esci da questo account</button></form>
+<div id="g" hidden>
+<div id="vista"><canvas id="gc" role="img" aria-label="Anteprima 3D"></canvas><p id="gh">Trascina per girare</p></div>
+<div id="pannello">
+<div class="cima"><nav id="schede" aria-label="Cosa vuoi gestire"></nav><div class="lati"><a href="./" target="_blank" rel="noopener">Vedi il sito</a><button type="button" class="lk" id="esci">Esci</button></div></div>
+<section id="elenco" aria-labelledby="titolo"><h1 id="titolo"></h1><p id="stato" role="status"></p><div class="riga"><button type="button" class="pieno" id="nuovo"></button></div>
+<div class="riga" id="ricerca" hidden><input type="search" id="cerca" placeholder="Artista, titolo, genere" aria-label="Cerca tra i dischi" autocomplete="off"><select id="filtro" aria-label="Mostra"><option value="">Tutti</option><option value="vasca">In vasca</option><option value="venduti">Venduti</option></select></div>
+<ul id="lista"></ul><button type="button" class="vuoto" id="altri" hidden></button></section>
+<form id="modulo" hidden novalidate><div class="testa"><h1 id="mtitolo"></h1><button type="button" id="indietro" class="lk">Torna all’elenco</button></div><div id="campi"></div>
+<div class="fine"><p id="msg" role="status"></p><button type="submit" class="pieno" id="salva">Salva</button><button type="button" class="vuoto" id="elimina">Elimina</button></div></form>
+</div></div>
+<script src="lib/three.min.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="config.js"></script>
+<script src="js/archivio.js"></script>
+<script src="js/base.js"></script>
+<script src="js/birre.js"></script>
+<script src="js/dischi.js"></script>
+<script src="js/eventi.js"></script>
+<script src="js/anteprima.js"></script>
+<script src="js/gestione.js"></script>
+</body>
+</html>
