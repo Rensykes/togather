@@ -61,6 +61,7 @@ Non scrivere mai la chiave vera nel repository, che è pubblico.
 
 - Il sito risponde su `togather.bytebakehouseinc.xyz`: il nome sta nel file `CNAME`, il record DNS su Cloudflare. Non cancellare il file.
 - Cloudflare tiene in memoria script e stili per qualche ora. Quando ne modifichi uno, aumenta il numero `?v=` in `index.html` e `gestione.html`, così i visitatori ricevono subito quello nuovo.
+- Quando qualcuno condivide il link, WhatsApp e i social mostrano `img/condivisione.jpg` (1200×630) e i testi `og:` in cima a `index.html`. Se cambia il dominio vanno aggiornati anche lì.
 - Il piano gratuito di Supabase mette in pausa i progetti con poca attività per una settimana. Se succede, il sito resta visibile ma senza birre: si riattiva dal pannello di Supabase.
 - GitHub Pages non è ammesso per siti rivolti soprattutto alle vendite online. Per un e-commerce serve un altro hosting: basta copiare questi file.
 - La lista dei visitatori resta nel loro browser. Il negozio la riceve solo se premono "Chiedi al banco su WhatsApp" e inviano il messaggio, già scritto. Il numero sta in `config.js`, alla voce `whatsapp`: se è vuoto la lista sparisce dal sito.

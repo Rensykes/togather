@@ -1,6 +1,7 @@
 // La visita 3D e l'elenco. Le birre cambiano anche a pagina aperta; dischi ed eventi si leggono all'arrivo.
-TG.birre.ricarica();TG.birre.segui();
-Promise.all([TG.dischi.ricarica(),TG.eventi.ricarica()]).then(()=>{
+// La pagina funziona subito, anche mentre l'archivio risponde: dischi ed eventi si aggiungono appena arrivano.
+(()=>{
+TG.birre.ricarica();TG.birre.segui();const dati=Promise.all([TG.dischi.ricarica(),TG.eventi.ricarica()]);
 const T=window.THREE,$=i=>document.getElementById(i),cv=$('c'),hd=$('h'),secs=[...document.querySelectorAll('main>section[data-s]')];
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const ease=t=>t*t*(3-2*t),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ramp=(x,a,b)=>ease(clamp((x-a)/(b-a)));
@@ -12,10 +13,11 @@ const put=(id,s)=>{$(id).textContent=s};
 let cerca='',genere='',quanti=50,birra=null,tray=new Set(),flt='tutto',pour=1;
 const WA=String((window.CONFIG||{}).whatsapp||'').replace(/\D/g,'');
 if(WA)try{tray=new Set(JSON.parse(localStorage.getItem('tg-tray')||'[]').filter(i=>typeof i==='string'))}catch(e){}
-const TUTTI=TG.dischi.S.tutte.filter(d=>d.disponibile||tray.has(d.id)).map(d=>({...d,k:'d',who:d.artista,t:d.titolo,y:d.anno||'',g:d.genere,p:!d.disponibile?'Venduto':d.prezzo===null?'':TG.euro(d.prezzo),bg:d.fondo})),DISCHI=TUTTI.filter(d=>d.vasca&&d.disponibile).slice(0,TG.VASCA),N=DISCHI.length;
-let sel=Math.min(4,Math.max(0,N-1));
+let TUTTI=[],DISCHI=[],N=0,sel=0;
+const leggiDischi=()=>{TUTTI=TG.dischi.S.tutte.filter(d=>d.disponibile||tray.has(d.id)).map(d=>({...d,k:'d',who:d.artista,t:d.titolo,y:d.anno||'',g:d.genere,p:!d.disponibile?'Venduto':d.prezzo===null?'':TG.euro(d.prezzo),bg:d.fondo}));DISCHI=TUTTI.filter(d=>d.vasca&&d.disponibile).slice(0,TG.VASCA);N=DISCHI.length;sel=Math.min(4,Math.max(0,N-1))};
 // le prossime date; se non ce ne sono, l'ultima passata
-const visibili=TG.eventi.S.tutte.filter(e=>e.pubblicato&&e.data),prossimi=visibili.filter(e=>!TG.passato(e)).slice(0,12),EVENTI=prossimi.length?prossimi:visibili.slice(-1),NE=EVENTI.length;let selE=0;
+let prossimi=[],EVENTI=[],NE=0,selE=0;
+const leggiEventi=()=>{const visibili=TG.eventi.S.tutte.filter(e=>e.pubblicato&&e.data);prossimi=visibili.filter(e=>!TG.passato(e)).slice(0,12);EVENTI=prossimi.length?prossimi:visibili.slice(-1);NE=EVENTI.length;selE=0};
 const ricorda=()=>{try{localStorage.setItem('tg-tray',JSON.stringify([...tray]))}catch(e){}ui()},toggle=id=>{tray.has(id)?tray.delete(id):tray.add(id);ricorda()};
 // la richiesta per WhatsApp: solo quello che è ancora in vendita, nell'ordine in cui è stato scelto
 const richiesta=()=>[...tray].map(id=>{const d=TUTTI.find(q=>q.id===id&&q.disponibile),b=d?null:BIRRE.find(q=>q.id===id);return d?`${d.who}, ${d.t}${d.y?` (${d.y})`:''}${d.p?`, ${d.p}`:''}`:b?`Birra ${b.nome}, ${b.birrificio}, ${TG.euro(b.prezzo)}`:''}).filter(Boolean);
@@ -23,10 +25,10 @@ const messaggio=r=>`Ciao! Sul sito ho visto:\n${r.slice(0,40).map(x=>'- '+x).joi
 const cur=()=>BIRRE.find(b=>b.id===birra)||null,birraDi=d=>BIRRE.find(b=>b.dischi.includes(d.id))||BIRRE[Math.max(0,DISCHI.indexOf(d))%BIRRE.length]||null,liscio=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘`']/g,'').toLowerCase();
 function ui(){
   const d=DISCHI[sel],b=cur(),con=d&&birraDi(d),on=(el,id)=>{el.hidden=!WA;el.textContent=tray.has(id)?'Nella lista':'Aggiungi alla lista';el.setAttribute('aria-pressed',tray.has(id))};
-  $('dcard').hidden=!d;$('dnote').hidden=!!d;if(!d)put('dnote',TG.dischi.S.stato==='errore'?'Non riesco a leggere i dischi in questo momento. Riprova tra poco, o chiedi al banco.':'La vasca è vuota: si sta riempiendo. Chiedi al banco.');if(d){put('dw',d.who);put('dt',d.t);put('dy',[d.y,d.g].filter(Boolean).join(' · '));put('dp',d.p||'Al banco');$('pair').hidden=!con;put('dc',con?con.nome:'');put('dn',`${sel+1} di ${N}`);on($('dbook'),d.id)}
+  $('dcard').hidden=!d;$('dnote').hidden=!!d;if(!d)put('dnote',TG.dischi.S.stato==='carico'?'Carico i dischi…':TG.dischi.S.stato==='errore'?'Non riesco a leggere i dischi in questo momento. Riprova tra poco, o chiedi al banco.':'La vasca è vuota: si sta riempiendo. Chiedi al banco.');if(d){put('dw',d.who);put('dt',d.t);put('dy',[d.y,d.g].filter(Boolean).join(' · '));put('dp',d.p||'Al banco');$('pair').hidden=!con;put('dc',con?con.nome:'');put('dn',`${sel+1} di ${N}`);on($('dbook'),d.id)}
   $('bcard').hidden=!b;put('bnote',TG.birre.S.stato==='carico'?'Carico le birre…':TG.birre.S.stato==='esempi'?'Queste sono birre di esempio.':TG.birre.S.stato==='errore'?'Non riesco a leggere le birre in questo momento. Riprova tra poco, o chiedi al banco.':b?'':'Le birre sono finite. Torna presto.');$('bnote').hidden=!$('bnote').textContent;
   if(b){put('bw',b.birrificio);put('bt',b.nome);put('bx',b.frase);put('bp',TG.euro(b.prezzo));on($('bbook'),b.id);const m=[...new Set([con===b?d:null,...DISCHI.filter(q=>b.dischi.includes(q.id))])].filter(Boolean).slice(0,3);put('bc',m.map(q=>q.t).join(', '));$('bcp').hidden=!m.length}
-  const ev=EVENTI[selE];$('ecard').hidden=!ev;put('enote',ev?'':TG.eventi.S.stato==='errore'?'Non riesco a leggere gli eventi in questo momento. Riprova tra poco.':'Nessuna data in programma, per ora.');$('enote').hidden=!!ev;
+  const ev=EVENTI[selE];$('ecard').hidden=!ev;put('enote',ev?'':TG.eventi.S.stato==='carico'?'Carico gli eventi…':TG.eventi.S.stato==='errore'?'Non riesco a leggere gli eventi in questo momento. Riprova tra poco.':'Nessuna data in programma, per ora.');$('enote').hidden=!!ev;
   if(ev){put('ew',prossimi.length?(selE?'Poi':'Prossimo appuntamento'):'Ultimo passato di qui');put('et',ev.titolo);put('eq',TG.quando(ev));put('ed',ev.descrizione);$('ed').hidden=!ev.descrizione;$('enav').hidden=NE<2;put('en',`${selE+1} di ${NE}`)}
   document.querySelectorAll('#chips button').forEach(q=>q.setAttribute('aria-pressed',q.dataset.id===birra));
   const r=richiesta();document.querySelectorAll('a.wa').forEach(a=>{a.hidden=!r.length;a.textContent=`Chiedi al banco su WhatsApp (${r.length})`;if(r.length)a.href=`https://wa.me/${WA}?text=${encodeURIComponent(messaggio(r))}`});
@@ -37,7 +39,7 @@ function lista(on){
   const birre=tutteB.filter(q=>q.disponibile||tray.has(q.id)).map(q=>({id:q.id,k:'b',t:q.nome,who:q.birrificio,g:'Birra',p:q.disponibile?TG.euro(q.prezzo):'Esaurita',bg:q.fondo})),parole=liscio(cerca).split(/\s+/).filter(Boolean);
   $('gen').hidden=flt==='b';
   const ris=[...(flt==='b'?[]:TUTTI),...(flt==='d'||genere?[]:birre)].filter(a=>(flt!=='parte'||tray.has(a.id))&&(!genere||flt==='b'||a.g===genere)).filter(a=>{const s=liscio(`${a.who} ${a.t} ${a.g} ${a.y||''}`);return parole.every(p=>s.includes(p))});
-  put('ntro',ris.length?`${ris.length} ${ris.length===1?'risultato':'risultati'}`:flt==='parte'&&!tray.size?'La lista è vuota. Aggiungi dischi e birre, poi chiedili al banco con un messaggio.':'Nessun risultato. Prova con un altro nome, o chiedi al banco.');
+  put('ntro',TG.dischi.S.stato==='carico'&&flt!=='b'?'Carico i dischi…':ris.length?`${ris.length} ${ris.length===1?'risultato':'risultati'}`:flt==='parte'&&!tray.size?'La lista è vuota. Aggiungi dischi e birre, poi chiedili al banco con un messaggio.':'Nessun risultato. Prova con un altro nome, o chiedi al banco.');
   const fk=document.activeElement&&document.activeElement.dataset.k;
   $('list').replaceChildren(...ris.slice(0,quanti).map(a=>{const li=document.createElement('li'),s=document.createElement('span'),n=document.createElement('b'),w=document.createElement('span'),p=document.createElement('b'),q=document.createElement('button');
     s.className='sw';s.style.background=a.bg;if(a.k==='d'&&a.foto){const im=new Image();im.loading='lazy';im.alt='';im.src=TG.A.urlFoto('copertine',a.foto);s.append(im)}n.textContent=a.t;w.append(n,document.createElement('br'),[a.who,a.y,a.k==='d'?a.g:''].filter(Boolean).join(' · '));w.className='nm';p.textContent=a.p||'Prezzo al banco';p.className=a.p?'pr':'pr no';q.type='button';q.dataset.k=a.id;on(q,a.id);q.setAttribute('aria-label',q.textContent+': '+a.t);q.onclick=()=>toggle(a.id);li.append(s,w);
@@ -46,7 +48,8 @@ function lista(on){
   if(fk){const e=[...$('list').querySelectorAll('button')].find(q=>q.dataset.k===fk);e&&e.focus()}
   $('altri').hidden=ris.length<=quanti;put('altri',`Mostra altri ${Math.min(50,ris.length-quanti)}`)}
 const pick=i=>{sel=clamp(i,0,N-1);ui()},pickE=i=>{selE=(i+NE)%NE;ui()},pickB=id=>{if(id!==birra){birra=id;pour=still.matches?1:0;newBeer()}ui()};
-let newBeer=()=>{};
+// la scena 3D, quando c'è, mette qui come aggiornarsi
+let newBeer=()=>{},vestiVasca=()=>{},appendiLocandine=()=>{};
 let chipSig='';
 const suBirre=st=>{tutteB=st.tutte;BIRRE=tutteB.filter(b=>b.disponibile);const s=JSON.stringify(BIRRE.map(b=>[b.id,b.nome]));
   if(s!==chipSig){chipSig=s;const f=$('chips').contains(document.activeElement)&&document.activeElement.dataset.id;$('chips').replaceChildren(...BIRRE.map(b=>{const q=document.createElement('button');q.type='button';q.textContent=b.nome;q.dataset.id=b.id;q.onclick=()=>pickB(b.id);if(f===b.id)setTimeout(()=>q.focus());return q}))}
@@ -60,10 +63,11 @@ const go=i=>scrollTo({top:secs[i].offsetTop+(i&&i<4?innerHeight*.35:0),behavior:
 document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(+a.dataset.go)});
 $('pair').onclick=()=>{const b=birraDi(DISCHI[sel]);if(b){pickB(b.id);go(2)}};
 $('tray').onclick=()=>{$('dlg').showModal();ui()};
-$('cerca').oninput=e=>{cerca=e.target.value;quanti=50;ui()};$('gen').onchange=e=>{genere=e.target.value;quanti=50;ui()};$('altri').onclick=()=>{quanti+=50;ui()};$('gen').append(...[...new Set(TUTTI.map(d=>d.g).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it')).map(g=>new Option(g,g)));cerca=$('cerca').value;genere=$('gen').value;
+$('cerca').oninput=e=>{cerca=e.target.value;quanti=50;ui()};$('gen').onchange=e=>{genere=e.target.value;quanti=50;ui()};$('altri').onclick=()=>{quanti+=50;ui()};cerca=$('cerca').value;
 $('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 document.querySelector('#flt [value=parte]').hidden=!WA;$('svuota').onclick=()=>{tray.clear();ricorda();$('close').focus()};
 document.querySelectorAll('#flt button').forEach(q=>q.onclick=()=>{flt=q.value;quanti=50;ui()});TG.birre.su(suBirre);
+dati.then(()=>{leggiDischi();leggiEventi();$('gen').append(...[...new Set(TUTTI.map(d=>d.g).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it')).map(g=>new Option(g,g)));vestiVasca();appendiLocandine();ui()});
 
 function progress(){const vh=innerHeight;let p=0;for(let i=1;i<secs.length;i++)p+=ease(clamp((scrollY-(secs[i].offsetTop-vh*1.25))/(vh*1.3)));return p}
 function chrome(p){const s=Math.round(p);hd.dataset.d=p>.35&&p<3.7&&scrollY<secs[4].offsetTop+innerHeight*.9||$('vero').getBoundingClientRect().top<50?1:0;hd.dataset.top=p<.3?1:0;
@@ -71,10 +75,12 @@ function chrome(p){const s=Math.round(p);hd.dataset.d=p>.35&&p<3.7&&scrollY<secs
   secs.forEach((q,i)=>{const out=innerHeight-q.getBoundingClientRect().bottom;q.firstElementChild.style.opacity=i<4?1-clamp(out/(innerHeight*.35)):1})}
 
 let gl=null;try{gl=T&&new T.WebGLRenderer({canvas:cv,antialias:true})}catch(e){}
-if(!gl){document.body.classList.add('nogl');const u=()=>chrome(progress());addEventListener('scroll',u,{passive:true});u()}
+// senza 3D restano le schede, con le foto del locale sullo sfondo
+const senza3D=()=>{newBeer=vestiVasca=appendiLocandine=()=>{};document.body.classList.add('nogl');const u=()=>chrome(progress());addEventListener('scroll',u,{passive:true});u()};
+if(!gl)senza3D();
 else{
 const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-Promise.all([TG.omino,img(window.LEGNO||''),Promise.race([document.fonts.load('900 40px Unbounded'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{})]).then(([om,wd])=>build(om,wd));
+Promise.all([TG.omino,img(window.LEGNO||''),Promise.race([document.fonts.load('900 40px Unbounded'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}),Promise.race([dati,new Promise(r=>setTimeout(r,1500))])]).then(([om,wd])=>{try{build(om,wd)}catch(e){console.error('La visita 3D non parte:',e);gl.dispose();senza3D()}});
 
 function build(om,wd){
 T.ColorManagement.legacyMode=false;gl.outputEncoding=T.sRGBEncoding;gl.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.6:2));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.localClippingEnabled=true;
@@ -103,27 +109,32 @@ wallBox(X-.75,4.4,.12,red,-(X+.75)/2,2.2,-10.45);wallBox(X-.95,4.4,.12,red,(X+.9
 wallBox(.07,2.3,.18,dark,-.76,1.15,-10.45);wallBox(.07,2.3,.18,dark,.96,1.15,-10.45);wallBox(1.79,.08,.18,dark,.1,2.3,-10.45);
 
 // ---------- copertine
-const LC=innerWidth<760||N>24?384:512;
-const VUOTO={id:'x',artista:'To Gather',titolo:'',fondo:SAGE,testo:INK,motivo:0},cov=(N?DISCHI:[VUOTO]).map(d=>{const c=tex(LC,LC,(x,w)=>TG.copertina(x,w,d,null));if(d.foto)TG.foto('copertine',d.foto).then(i=>{if(i){TG.copertina(c.image.getContext('2d'),LC,d,i);c.needsUpdate=true}});return M('#cfcdc9',{roughness:.5,map:c})}),sg=box(.31,.31,.006),mats=m=>m;
+const VUOTO={id:'x',artista:'To Gather',titolo:'',fondo:SAGE,testo:INK,motivo:0},copertine=()=>{const LC=innerWidth<760||N>24?384:512;return(N?DISCHI:[VUOTO]).map(d=>{const c=tex(LC,LC,(x,w)=>TG.copertina(x,w,d,null));if(d.foto)TG.foto('copertine',d.foto).then(i=>{if(i){TG.copertina(c.image.getContext('2d'),LC,d,i);c.needsUpdate=true}});return M('#cfcdc9',{roughness:.5,map:c})})},sg=box(.31,.31,.006),parete=new T.Group();S.add(parete);let cov=[],recs=[];
 {const u=sg.attributes.uv;for(let i=0;i<u.count;i++)if(i<16||i>19)u.setXY(i,.012,.012)} // solo la faccia davanti porta la copertina
 // parete dei dischi (sinistra) e cd (destra)
 const ledge=(x,y,z,L)=>add(box(.12,.025,L),wood,x,y,z,S);
-for(let r=0;r<4;r++){ledge(-X+.06,1.27+r*.42,-2.6,5.4);for(let k=0;k<13;k++){const m=add(sg,mats(cov[(k*3+r*7)%cov.length]),-X+.07,1.44+r*.42,-.2-k*.4,S,false);m.rotation.set(0,Math.PI/2,0);m.rotateX(-.1)}}
+for(let r=0;r<4;r++)ledge(-X+.06,1.27+r*.42,-2.6,5.4);
 {const cols=['#c9412f','#e2b23c','#d9d6cf','#2f5a74','#1c1919','#7a8a5c','#b86a2c'],im=new T.InstancedMesh(box(.01,.125,.14),M('#fff',{roughness:.25}),5*30),m4=new T.Matrix4();let n=0;for(let r=0;r<5;r++){ledge(X-.05,1.12+r*.2,-2.7,4.9);for(let k=0;k<30;k++){m4.setPosition(X-.05,1.2+r*.2,-.35-k*.16);im.setMatrixAt(n,m4);im.setColorAt(n++,new T.Color(cols[Math.floor(rnd()*7)]))}}S.add(im)}
 add(box(.7,.95,5),rust,X-.35,.475,-2.7);add(box(.45,.95,5),rust,-X+.22,.475,-2.6);add(box(.8,1.05,1.5),rust,1.75,.525,-5.1);
 
 // ---------- la vasca
-const bin=new T.Group();bin.position.set(-.55,0,-2.6);bin.rotation.y=Math.PI/2;S.add(bin);
-{const W=1.46,D=.74,t=.025,P=(w,h,d,x,y,z)=>add(box(w,h,d),rust,x,y,z,bin);P(W,.3,t,0,.8,D/2);P(W,.3,t,0,.8,-D/2);for(const x of[-W/2,-.245,.245,W/2])P(t,.3,D,x,.8,0);P(W,.03,D,0,.655,0);P(W,.6,D-.06,0,.33,0);add(box(W-.04,.06,D-.1),dark,0,.03,0,bin);
- for(const q of[-.49,.49])for(let i=0;i<11;i++){const g=new T.Group();g.position.set(q,.675,.27-i*.05);g.rotation.x=-.13-rnd()*.05;bin.add(g);add(sg,mats(cov[(i*3+(q>0?4:1))%cov.length]),(rnd()-.5)*.03,.155+rnd()*.012,0,g)}}
-const recs=DISCHI.map((d,i)=>{const g=new T.Group(),z=.27-i*Math.min(.052,.55/N);g.position.set(0,.675,z);bin.add(g);const m=add(sg,mats(cov[i]),0,.155,0,g);m.userData.i=i;return{g,m,z,a:-.13,h:0}});
+const bin=new T.Group(),casse=new T.Group();bin.add(casse);bin.position.set(-.55,0,-2.6);bin.rotation.y=Math.PI/2;S.add(bin);
+{const W=1.46,D=.74,t=.025,P=(w,h,d,x,y,z)=>add(box(w,h,d),rust,x,y,z,bin);P(W,.3,t,0,.8,D/2);P(W,.3,t,0,.8,-D/2);for(const x of[-W/2,-.245,.245,W/2])P(t,.3,D,x,.8,0);P(W,.03,D,0,.655,0);P(W,.6,D-.06,0,.33,0);add(box(W-.04,.06,D-.1),dark,0,.03,0,bin)}
+// i dischi alla parete e nella vasca; si rifà quando arriva l'elenco
+vestiVasca=()=>{cov.forEach(m=>{m.map.dispose();m.dispose()});parete.clear();casse.clear();cov=copertine();
+ for(let r=0;r<4;r++)for(let k=0;k<13;k++){const m=add(sg,cov[(k*3+r*7)%cov.length],-X+.07,1.44+r*.42,-.2-k*.4,parete,false);m.rotation.set(0,Math.PI/2,0);m.rotateX(-.1)}
+ for(const q of[-.49,.49])for(let i=0;i<11;i++){const g=new T.Group();g.position.set(q,.675,.27-i*.05);g.rotation.x=-.13-rnd()*.05;casse.add(g);add(sg,cov[(i*3+(q>0?4:1))%cov.length],(rnd()-.5)*.03,.155+rnd()*.012,0,g)}
+ recs=DISCHI.map((d,i)=>{const g=new T.Group(),z=.27-i*Math.min(.052,.55/N);g.position.set(0,.675,z);casse.add(g);const m=add(sg,cov[i],0,.155,0,g);m.userData.i=i;return{g,m,z,a:-.13,h:0}})};vestiVasca();
 
 // ---------- il disco, testa del personaggio
 const R=.155,face=tex(1024,1024,(x,w)=>{const m=w/2,arc=(r,c)=>{x.fillStyle=c;x.beginPath();x.arc(m,m,r,0,7);x.fill()};arc(m,INK);
  for(let r=176;r<500;r+=2.7){x.strokeStyle=`rgba(255,245,240,${.03+.06*rnd()})`;x.lineWidth=1;x.beginPath();x.arc(m,m,r,0,7);x.stroke()}
  for(const r of[205,262,300,352,420,478]){x.strokeStyle='rgba(255,240,236,.2)';x.lineWidth=2.5;x.beginPath();x.arc(m,m,r,0,7);x.stroke()}
  arc(160,'#fff');arc(152,INK);arc(133,RED);x.fillStyle='#fff';x.textAlign='center';x.font='900 25px Unbounded, "Arial Black", Arial';x.fillText('TO GATHER',m,m-62);x.font='700 17px Arial';x.fillText('MUSIC and BEER SHOP',m,m+72);x.fillText('33 giri',m,m+100);arc(31,'#fff')});
-const sheen=tex(512,512,(x,w)=>{const g=x.createConicGradient(.6,w/2,w/2);[[0,0],[.06,.3],[.12,0],[.3,0],[.36,.12],[.42,0],[.5,0],[.56,.3],[.62,0],[.8,0],[.86,.12],[.92,0],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,248,236,${a})`));x.fillStyle=g;x.beginPath();x.arc(w/2,w/2,w*.49,0,7);x.arc(w/2,w/2,w*.16,0,7,true);x.fill()});
+const sheen=tex(512,512,(x,w)=>{const luci=[[0,0],[.06,.3],[.12,0],[.3,0],[.36,.12],[.42,0],[.5,0],[.56,.3],[.62,0],[.8,0],[.86,.12],[.92,0],[1,0]];x.beginPath();x.arc(w/2,w/2,w*.49,0,7);x.arc(w/2,w/2,w*.16,0,7,true);
+ if(x.createConicGradient){const g=x.createConicGradient(.6,w/2,w/2);luci.forEach(([s,a])=>g.addColorStop(s,`rgba(255,248,236,${a})`));x.fillStyle=g;x.fill();return}
+ // Safari prima del 16.1 non ha la sfumatura conica: la compongo a spicchi
+ x.clip();for(let i=0;i<240;i++){const t=i/240,j=luci.findIndex(l=>l[0]>t),[s0,a0]=luci[j-1],[s1,a1]=luci[j],a=.6+t*Math.PI*2;x.fillStyle=`rgba(255,248,236,${mix(a0,a1,(t-s0)/(s1-s0))})`;x.beginPath();x.moveTo(w/2,w/2);x.arc(w/2,w/2,w/2,a,a+Math.PI/120);x.fill()}});
 const edge=M('#1a1617',{roughness:.4}),disc=new T.Group(),plate=add(new T.CylinderGeometry(R,R,.0035,128),[edge,M('#fff',{map:face,roughness:.55,envMapIntensity:.45}),edge],0,0,0,disc);
 {const s=new T.Mesh(new T.CircleGeometry(R,96),new T.MeshBasicMaterial({map:sheen,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));s.rotation.x=-Math.PI/2;s.position.y=.0021;disc.add(s)}S.add(disc);
 
@@ -167,12 +178,13 @@ sofa(.1,-15,0);sofa(-2,-13.5,Math.PI/2,1.3);sofa(2.1,-13.6,-Math.PI/2,1.3);
 {const pt=M('#b36a45',{roughness:.9}),lf=M('#4f6b3a',{roughness:.9});for(const [x,z] of [[-2.3,-15.4],[2.4,-15.4]]){add(new T.CylinderGeometry(.2,.15,.36,24),pt,x,.18,z);for(let i=0;i<16;i++){const l=add(new T.SphereGeometry(.13,10,8),lf,x+(rnd()-.5)*.5,.6+rnd()*.75,z+(rnd()-.5)*.4,S,false);l.scale.set(1,.45,.7);l.rotation.set(rnd()*3,rnd()*3,rnd())}}}
 // locandine appese a un cavo, davanti ai divani
 const LZ=-14.35,passo=innerWidth<760?.9:.98,cavo=add(new T.CylinderGeometry(.004,.004,5.9,6),dark,.05,1.95,LZ,S,false);cavo.rotation.z=Math.PI/2;
-const locandine=(NE?EVENTI:[{titolo:'La prossima data arriva presto',data:'',fondo:RED,testo:PAPER}]).map((e,i)=>{
+const appese=new T.Group();S.add(appese);let locandine=[];
+appendiLocandine=()=>{locandine.forEach(q=>{q.m.material.map.dispose();q.m.material.dispose()});appese.clear();locandine=(NE?EVENTI:[{titolo:'La prossima data arriva presto',data:'',fondo:RED,testo:PAPER}]).map((e,i)=>{
  const c=document.createElement('canvas');TG.locandina(c,e,null);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;
  const g=new T.Group(),m=add(new T.PlaneGeometry(1,1),M('#cfcfcf',{map:t,roughness:.95,envMapIntensity:.45,side:2,emissive:'#fff',emissiveMap:t,emissiveIntensity:.1}),0,0,0,g),molle=[-1,1].map(()=>add(box(.018,.06,.02),wood,0,0,.004,g,false));
  const misura=()=>{const k=c.width/c.height,h=Math.min(.92,.86/k),w=h*k;m.scale.set(w,h,1);m.position.y=-h/2-.015;molle.forEach((q,n)=>q.position.x=(n?1:-1)*w*.36)};misura();
  if(e.foto)TG.foto('locandine',e.foto).then(im=>{if(im){t.dispose();TG.locandina(c,e,im);misura();t.needsUpdate=true}});
- m.userData.i=i;g.position.set(.1+i*passo,1.95,LZ);S.add(g);return{g,m,x:i,k:i?0:1}});
+ m.userData.i=i;g.position.set(.1+i*passo,1.95,LZ);appese.add(g);return{g,m,x:i,k:i?0:1}})};appendiLocandine();
 // lampadine e lucine
 const hm=new T.SpriteMaterial({map:tex(128,128,(x,w)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,205,120,.9)');g.addColorStop(.3,'rgba(255,170,70,.28)');g.addColorStop(1,'rgba(255,160,60,0)');x.fillStyle=g;x.fillRect(0,0,w,w)}),transparent:true,depthWrite:false,blending:T.AdditiveBlending}),bulbM=new T.MeshBasicMaterial({color:'#ffe2a3'});
 const bulb=(x,y,z,s=1)=>{const b=new T.Mesh(new T.SphereGeometry(.045*s,16,12),bulbM);b.position.set(x,y,z);b.scale.y=1.2;S.add(b);add(new T.CylinderGeometry(.018,.018,.06,12),dark,x,y+.075*s,z,S,false);add(new T.CylinderGeometry(.003,.003,2.2,5),dark,x,y+1.2,z,S,false);const h=new T.Sprite(hm);h.scale.setScalar(.62*s);h.position.set(x,y,z);S.add(h)};
@@ -228,4 +240,4 @@ cv.addEventListener('pointerup',e=>{const s=dn;dn=null;if(!s)return;const dx=e.c
  else if(NE&&Math.abs(ps-3)<=.25){if(giro)return pickE(selE+giro);const i=colpito(e,locandine.map(r=>r.m));if(i===selE)vediLocandina();else if(i>=0)pickE(i)}});
 addEventListener('resize',size);size();document.body.classList.add('ready');requestAnimationFrame(frame)}
 }
-});
+})();
