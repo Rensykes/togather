@@ -51,11 +51,10 @@ Non scrivere mai la chiave vera nel repository, che è pubblico.
 
 `dischi.json` serve solo quando `config.js` è vuoto.
 
-## Prima di far girare il link
+## Da controllare
 
-- Correggere birre, prezzi e dischi dall'area gestione: ora sono di esempio.
+- Il sito è visibile su Google: birre, prezzi, dischi ed eventi nell'area gestione devono essere quelli veri.
 - Confermare gli orari in `index.html`.
-- Togliere da `index.html` la riga `noindex` (tiene il sito fuori da Google) e la scritta "Sito in preparazione".
 
 ## Da sapere
 

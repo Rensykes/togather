@@ -6,8 +6,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>To Gather, vinili e birre a Bari</title>
 <meta name="description" content="Negozio di vinili e birre artigianali in via Pasubio 192 a Bari. Entra nel locale in 3D, sfoglia la vasca dei dischi e scegli cosa bere.">
-<!-- Togli la riga qui sotto quando il catalogo è quello vero: finché c'è, Google non mostra il sito -->
-<meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
 <meta property="og:site_name" content="To Gather">
@@ -53,8 +51,7 @@ button[aria-pressed=true]{background:var(--r)!important;border-color:var(--r)!im
 .lk{background:none;border:0;padding:8px 0;text-align:left;text-decoration:underline;text-underline-offset:4px}
 #vero{pointer-events:auto;background:var(--i);color:var(--p);padding:72px max(4vw,16px)}
 #vero>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-#vero h2,#vero p{grid-column:1/-1}#vero h2{margin-bottom:12px}#vero img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:3px}#vero p{margin-top:16px;color:#cfc8c4;max-width:44em}
-dialog{width:min(720px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:6px;padding:24px;background:var(--p);color:var(--i)}dialog::backdrop{background:rgba(20,14,15,.7)}
+#vero h2{grid-column:1/-1;margin-bottom:12px}#vero img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:3px}dialog{width:min(720px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:6px;padding:24px;background:var(--p);color:var(--i)}dialog::backdrop{background:rgba(20,14,15,.7)}
 dialog header{position:static;padding:0 0 14px}#flt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 #list{list-style:none;margin:0;padding:0}#list li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid #b9b2ab}.sw{width:44px;height:44px;border:1px solid #8d8580;border-radius:2px;flex:none}.nm{flex:1 1 170px;line-height:1.3}
 .nogl #c{display:none}.nogl section[data-s="1"]{background:url(img/vasca.jpg) center/cover}.nogl section[data-s="2"]{background:url(img/scaffale.jpg) center/cover}.nogl section[data-s="3"]{background:url(img/banco.jpg) center/cover}
@@ -68,7 +65,7 @@ dialog header{position:static;padding:0 0 14px}#flt{display:flex;flex-wrap:wrap;
 }
 [hidden]{display:none!important}
 #dcard{display:flex;flex-direction:column;gap:14px}.cer{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.cer>*{font:16px Barlow,Arial,sans-serif;color:inherit;background:#fff;border:2px solid var(--i);border-radius:4px;min-height:46px;padding:0 12px}#cerca{flex:1 1 200px}#gen{flex:0 1 190px}.cer>:focus-visible{outline:3px solid var(--r);outline-offset:2px}
-#list .lk{min-height:32px;padding:4px 0;border:0;font-size:15px}#list .pr{white-space:nowrap}#list .no{font-weight:400}#altri{margin-top:14px;min-height:46px;padding:0 20px;border:0;border-radius:4px;background:var(--i);color:var(--p)}.nota{margin-top:16px;font-size:15px}dialog header{gap:8px 14px;flex-wrap:wrap}dialog header .lk{flex:none}
+#list .lk{min-height:32px;padding:4px 0;border:0;font-size:15px}#list .pr{white-space:nowrap}#list .no{font-weight:400}#altri{margin-top:14px;min-height:46px;padding:0 20px;border:0;border-radius:4px;background:var(--i);color:var(--p)}dialog header{gap:8px 14px;flex-wrap:wrap}dialog header .lk{flex:none}
 header .lk{color:inherit}#bcard{display:flex;flex-direction:column;gap:14px}#chips{max-height:152px;overflow-y:auto;padding:2px}#chips button{flex:none}
 #loc{width:fit-content;max-width:calc(100vw - 24px);max-height:none;padding:14px;overflow:hidden}#loc[open]{display:flex;flex-direction:column;gap:12px;align-items:center}#li{display:block;max-width:100%;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}
 .lk.wa{color:inherit;font-weight:700}#invio{position:sticky;bottom:-24px;margin:16px -24px -24px;padding:14px 24px;background:var(--p);border-top:2px solid var(--i);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#dlg{scroll-padding-bottom:120px}.sw{overflow:hidden}.sw img{width:100%;height:100%;object-fit:cover;display:block}#ecard{display:flex;flex-direction:column;gap:14px}
@@ -94,11 +91,11 @@ header .lk{color:inherit}#bcard{display:flex;flex-direction:column;gap:14px}#chi
 <div class="row" id="enav"><button type="button" id="eprev" aria-label="Evento precedente">Indietro</button><button type="button" id="enext" aria-label="Evento successivo">Avanti</button><span id="en"></span></div>
 <div class="row"><button type="button" class="x" id="evedi">Vedi la locandina</button></div></div></div></div></section>
 <section data-s="4" id="dove"><div><div class="hero"><h2 style="font-size:clamp(30px,4.2vw,54px)">Via Pasubio 192, Bari</h2><p><b>Dal lunedì al sabato</b><br>10:00–13:30 e 16:30–21:00<br>Domenica chiuso</p><p>371 445 8311 · @togatherbari</p><a class="b" href="#insegna" data-go="0">Fai un altro giro</a></div></div></section>
-<section id="vero"><div><h2>E dal vero è così</h2><img src="img/parete.jpg" alt="La parete verde con le copertine dei vinili" loading="lazy"><img src="img/vasca.jpg" alt="La vasca centrale piena di dischi" loading="lazy"><img src="img/scaffale.jpg" alt="Lo scaffale con bottiglie e lattine artigianali" loading="lazy"><img src="img/banco.jpg" alt="Il locale visto dall'ingresso, con il banco e le lampadine" loading="lazy"><p>Sito in preparazione. Titoli, copertine disegnate e prezzi sono di esempio.</p></div></section>
+<section id="vero"><div><h2>E dal vero è così</h2><img src="img/parete.jpg" alt="La parete verde con le copertine dei vinili" loading="lazy"><img src="img/vasca.jpg" alt="La vasca centrale piena di dischi" loading="lazy"><img src="img/scaffale.jpg" alt="Lo scaffale con bottiglie e lattine artigianali" loading="lazy"><img src="img/banco.jpg" alt="Il locale visto dall'ingresso, con il banco e le lampadine" loading="lazy"></div></section>
 </main>
 <dialog id="dlg" aria-labelledby="dlt"><header><h2 id="dlt">Tutto l'elenco</h2><button type="button" id="close" class="lk">Chiudi</button></header>
 <div class="cer"><input type="search" id="cerca" placeholder="Artista, titolo, anno" aria-label="Cerca" autocomplete="off"><select id="gen" aria-label="Genere"><option value="">Tutti i generi</option></select></div>
-<div id="flt" role="group" aria-label="Filtra"><button type="button" value="tutto">Tutto</button><button type="button" value="d">Dischi</button><button type="button" value="b">Birre</button><button type="button" value="parte">La tua lista</button></div><p id="ntro" role="status"></p><ul id="list"></ul><button type="button" id="altri" class="x" hidden>Mostra altri</button><p class="nota">Elenco di prova: titoli scelti come esempio, non la disponibilità reale.</p><div id="invio" hidden><a class="wa b" target="_blank" rel="noopener" hidden></a><button type="button" id="svuota" class="lk">Svuota la lista</button></div></dialog>
+<div id="flt" role="group" aria-label="Filtra"><button type="button" value="tutto">Tutto</button><button type="button" value="d">Dischi</button><button type="button" value="b">Birre</button><button type="button" value="parte">La tua lista</button></div><p id="ntro" role="status"></p><ul id="list"></ul><button type="button" id="altri" class="x" hidden>Mostra altri</button><div id="invio" hidden><a class="wa b" target="_blank" rel="noopener" hidden></a><button type="button" id="svuota" class="lk">Svuota la lista</button></div></dialog>
 <dialog id="loc" aria-label="Locandina"><img id="li" alt=""><button type="button" id="lchiudi" class="b">Chiudi</button></dialog>
 <script src="lib/three.min.js?v=1"></script>
 <script src="config.js?v=1"></script>
